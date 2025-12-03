@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Chunk Development Workflow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .role-filter {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .role-filter h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .role-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .role-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .role-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .role-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .role-ld { background: #4169E1; color: white; }
+        .role-lt { background: #e67e22; color: white; }
+        .role-dp { background: #8e44ad; color: white; }
+        .role-all { background: #27ae60; color: white; }
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            opacity: 0.3;
+        }
+
+        .status-card.highlighted {
+            opacity: 1;
+            transform: scale(1.02);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .status-card.show-all {
+            opacity: 1;
+        }
+
+        .status-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+        }
+
+        .status-badge-header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .status-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 5px 0;
+            padding-right: 120px;
+        }
+
+        .status-phase {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .status-content {
+            padding: 20px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .role-auto {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .responsibility {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .responsibility.ld-resp {
+            background: #E8EEFF;
+            border-left: 4px solid #4169E1;
+        }
+
+        .responsibility.lt-resp {
+            background: #FFF3E8;
+            border-left: 4px solid #e67e22;
+        }
+
+        .responsibility.dp-resp {
+            background: #F4ECFF;
+            border-left: 4px solid #8e44ad;
+        }
+
+        .responsibility.auto-resp {
+            background: #F0F0F0;
+            border-left: 4px solid #95a5a6;
+        }
+
+        .responsibility h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .responsibility ul,
+        .responsibility ol {
+            margin: 10px 0 10px 20px;
+            padding: 0;
+        }
+
+        .responsibility li {
+            margin: 5px 0;
+        }
+
+        .responsibility ul ul,
+        .responsibility ol ul {
+            margin: 5px 0 5px 20px;
+        }
+
+        .next-steps {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .next-steps h4 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+
+        .next-step-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 8px 0;
+            border: 1px solid #dee2e6;
+        }
+
+        .next-steps ul,
+        .next-steps ol {
+            margin: 10px 0 10px 20px;
+            padding: 0;
+        }
+
+        .next-steps li {
+            margin: 5px 0;
+        }
+
+        .pathway-info {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .pathway-info ul,
+        .pathway-info ol {
+            margin: 10px 0 10px 20px;
+            padding: 0;
+        }
+
+        .pathway-info li {
+            margin: 5px 0;
+        }
+
+        .endpoint {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .endpoint ul,
+        .endpoint ol {
+            margin: 10px 0 10px 20px;
+            padding: 0;
+        }
+
+        .endpoint li {
+            margin: 5px 0;
+        }
+
+        .collapsible-section {
+            margin: 15px 0;
+        }
+
+        .collapsible-header {
+            background: #4a90e2;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            user-select: none;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-right: 40px;
+        }
+
+        .collapsible-header::after {
+            content: '▼';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .collapsible-header:hover {
+            background: #357abd;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+        }
+
+        .collapsible-content {
+            display: none;
+            padding: 15px;
+            background: white;
+            border: 2px solid #4a90e2;
+            border-radius: 0 0 8px 8px;
+            border-top: none;
+            margin-top: -8px;
+        }
+
+        .collapsible-content.active {
+            display: block;
+        }
+
+        .collapsible-header.active::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .collapsible-content ul,
+        .collapsible-content ol {
+            margin: 10px 0 10px 20px;
+            padding: 0;
+        }
+
+        .collapsible-content li {
+            margin: 5px 0;
+        }
+
+        .priority-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+        }
+
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .priority-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+        .priority-item ul,
+        .priority-item ol {
+            margin: 10px 0 10px 20px;
+            padding: 0;
+        }
+
+        .priority-item li {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .workflow-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .role-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .role-btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lecture Chunk Development Workflow</h1>
+            <p>Complete workflow visualisation with all pathways and decision points</p>
+        </div>
+
+        <div class="role-filter">
+            <h3>Filter by Role Responsibility</h3>
+            <div class="role-buttons">
+                <button class="role-btn role-all active" data-role="all">Show All Tasks</button>
+                <button class="role-btn role-ld" data-role="ld">Learning Designer</button>
+                <button class="role-btn role-lt" data-role="lt">Learning Technologist</button>
+                <button class="role-btn role-dp" data-role="dp">Digital Production</button>
+            </div>
+        </div>
+
+        <div class="priority-box">
+            <h3 style="color: #2c3e50; margin-bottom: 20px; text-align: center;">Key Information</h3>
+            <div class="priority-grid">
+                <div class="priority-item">
+                    <h4 style="color: #2c3e50;">Priority Rules</h4>
+                    <ul style="margin-left: 15px;">
+                        <li>M01 (or prototype module) always takes priority</li>
+                        <li>Then proceed by 'Date ready for Digital Production'</li>
+                        <li>Digital Production waits for multiple modules when possible</li>
+                    </ul>
+                </div>
+                <div class="priority-item">
+                    <h4 style="color: #2c3e50;">Communication Channels</h4>
+                    <ul style="margin-left: 15px;">
+                        <li>PPT comments for slide issues</li>
+                        <li>Microsoft Stream comments for QA changes</li>
+                        <li>Digital Production Team → Unit builds-Faculty channel (use @Mention)</li>
+                    </ul>
+                </div>
+                <div class="priority-item">
+                    <h4 style="color: #2c3e50;">Critical Requirements</h4>
+                    <ul style="margin-left: 15px;">
+                        <li>Update contact fields when changing status</li>
+                        <li>Remove previous contacts when no longer relevant</li>
+                        <li>Framerate conversion needed for all PPT exports</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="workflow-grid">
+            <!-- Status 1: TBC -->
+            <div class="status-card" data-roles="ld">
+                <div class="status-header">
+                    <div class="status-title">TBC (To Be Confirmed)</div>
+                    <div class="status-phase">Initial setup phase</div>
+                    <span class="status-badge-header">TBC</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-ld">Learning Designer</span>
+                    
+                    <div class="responsibility ld-resp">
+                        <h4>Learning Designer responsibility:</h4>
+                        <ul>
+                            <li>Enter the total number of modules required for the unit in the <em># of Modules</em> field</li>
+                            <li>Indicate whether Module Overview videos will be utilised in the <em>M Overviews (Y/N)</em> field</li>
+                        </ul>
+                    </div>
+
+                    <div class="pathway-info">
+                        <h4>Automatic system actions:</h4>
+                        <p>N/A status will be automatically assigned for any modules more than the total number of modules being developed for this unit (based on <em># of Modules</em> field input).</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status (automatically updated):</h4>
+                        <div class="next-step-item">
+                            <strong>TBC → N/A:</strong> automatically assigned for excess modules
+                        </div>
+                        <div class="next-step-item">
+                            <strong>TBC → No Status:</strong> blank cell assigned for modules within development range
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 2: N/A -->
+            <div class="status-card" data-roles="auto">
+                <div class="status-header">
+                    <div class="status-title">N/A (Not Applicable)</div>
+                    <div class="status-phase">End phase</div>
+                    <span class="status-badge-header">N/A</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-auto">Automated / Learning Designer</span>
+                    
+                    <div class="responsibility">
+                        <h4>Description:</h4>
+                        <p>N/A status automatically assigned for any modules more than the total number of modules being developed for this unit. Alternatively, may be manually selected by an LD if the module is being developed but does not require any lecture chunks to be created.</p>
+                    </div>
+
+                    <div class="endpoint">
+                        <h4>Endpoint</h4>
+                        <p>No next status. This is a terminal state.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 3: No Status -->
+            <div class="status-card" data-roles="ld">
+                <div class="status-header">
+                    <div class="status-title">No Status</div>
+                    <div class="status-phase">Lecture content confirmation phase</div>
+                    <span class="status-badge-header">No Status</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-ld">Learning Designer</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Designer Responsibility:</h4>
+                        <p>Select appropriate status from the drop-down status list to indicate the next phase of development.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status Options:</h4>
+                        <div class="next-step-item">
+                            <strong>No Status → In Development:</strong> indicate LCs are in early stages of development
+                        </div>
+                        <div class="next-step-item">
+                            <strong>No Status → N/A:</strong> for modules that don't require LCs
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 4: In Development -->
+            <div class="status-card" data-roles="ld">
+                <div class="status-header">
+                    <div class="status-title">In Development</div>
+                    <div class="status-phase">Lecture content creation phase</div>
+                    <span class="status-badge-header">In Dev</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-ld">Learning Designer</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Designer Responsibility:</h4>
+                        <ul>
+                            <li>Complete the <em># of LCs</em> field to indicate the number of LCs associated with this module</li>
+                            <li>Develop PowerPoint (PPT) presentations for each LC by either:
+                                <ul style="margin-left: 15px; margin-top: 5px;">
+                                    <li>Creating slides from scratch using the current LC PPT Template</li>
+                                    <li>Rebranding slides provided by the academic to match the current LC PPT Template</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Process Requirements for LT Rebranding Pathway (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Create a copy of the academic provided PPT/s and move to Ready4RB folder</li>
+                                <li>Prepare content for rebranding:
+                                    <ul style="margin-left: 15px;">
+                                        <li>Delete unnecessary content (including images)</li>
+                                        <li>Break dense slides up into 2-3 slides</li>
+                                        <li>Add comments to slide/s for any slide specific instructions</li>
+                                    </ul>
+                                </li>
+                                <li>Clearly specify required rebranding slide design and stock image requirements</li>
+                                <li>Update module LC status and insert current date</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status Options:</h4>
+                        <div class="next-step-item">
+                            <strong>In dev → Ready 4 RB:</strong> LT ReBranding pathway
+                        </div>
+                        <div class="next-step-item">
+                            <strong>In dev → LD Slide Review:</strong> LD direct pathway
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 5: Ready for ReBranding -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">Ready for ReBranding</div>
+                    <div class="status-phase">Lecture content transfer phase</div>
+                    <span class="status-badge-header">Ready 4 RB</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Prioritise and initiate rebranding tasks as available.</p>
+                        <p><strong>Priority order:</strong> M01 (or prototype module), then by Date Ready 4 LT or DP.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Process:</h4>
+                        <p>Change status to <strong>LT slide RB</strong> and add name to LT contact field.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 6: LT Slide ReBranding -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">LT Slide ReBranding</div>
+                    <div class="status-phase">Lecture content transfer phase</div>
+                    <span class="status-badge-header">LT Slide RB</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Transfer content from provided slides into current LC PPT Template for each LC.</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Detailed Process Requirements (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Review the Comments field to determine rebranding slide design and stock image requirements</li>
+                                <li>Create a new copy of the PPT LC TEMPLATE for each LC and rename according to convention</li>
+                                <li>Add PPT comments for any issues/concerns</li>
+                                <li>Review all rebranded slides to ensure consistent formatting</li>
+                                <li>Apply UC editorial styling as per the Quick reference UC editorial style guide</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status:</h4>
+                        <div class="next-step-item">
+                            <strong>LT slide RB → LD slide review</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 7: LD Slide Review -->
+            <div class="status-card" data-roles="ld">
+                <div class="status-header">
+                    <div class="status-title">LD Slide Review</div>
+                    <div class="status-phase">Lecture content review & recording phase</div>
+                    <span class="status-badge-header">LD Slide Review</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-ld">Learning Designer</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Designer Responsibility:</h4>
+                        <p>Complete slide review, initiate recording process and determine next status.</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">PPT Slide Review & Finalisation (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ul>
+                                <li>Address any Learning Technologist comments from rebranding process</li>
+                                <li>Review slides for UC brand compliance and style guide adherence</li>
+                                <li>Ensure accessibility requirements are met</li>
+                                <li>Verify correct referencing/citing and proper image use/attribution</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Recording Options (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <h5>Option 1 - Academic Recording in PPT</h5>
+                            <p>Complete pre-export checklist, export to MPEG-4 video, review exported videos, determine level of editing required.</p>
+                            
+                            <h5>Option 2 - Pre-recorded Content</h5>
+                            <p>Use previously recorded content aligned with PPT slides developed during current unit build. Create timestamp template and complete required fields.</p>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status Options:</h4>
+                        <div class="next-step-item">
+                            <strong>LD Review → Ready 4 DP:</strong> if any editing required
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LD Review → LD Upload:</strong> if no edits required and LD handles upload
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LD Review → Ready 4 Upload:</strong> if no edits required and LT handles upload
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 8: Ready for DP -->
+            <div class="status-card" data-roles="dp">
+                <div class="status-header">
+                    <div class="status-title">Ready for Digital Production</div>
+                    <div class="status-phase">Editorial assessment phase</div>
+                    <span class="status-badge-header">Ready 4 DP</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-dp">Digital Production</span>
+                    
+                    <div class="responsibility">
+                        <h4>Digital Production Responsibility:</h4>
+                        <p>Prioritise and assess editing complexity. Outsource basic editing to Learning Technologists.</p>
+                        <p><strong>Priority order:</strong> M01 (or prototype module), then by Date Ready 4 LT or DP.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Assessment Options:</h4>
+                        <div class="next-step-item">
+                            <strong>Ready 4 DP → DP editing:</strong> Complex editing required
+                        </div>
+                        <div class="next-step-item">
+                            <strong>Ready 4 DP → Ready 4 LT editing:</strong> Basic editing required
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 9: DP Editing -->
+            <div class="status-card" data-roles="dp">
+                <div class="status-header">
+                    <div class="status-title">Digital Production Editing</div>
+                    <div class="status-phase">Complex editing phase</div>
+                    <span class="status-badge-header">DP Editing</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-dp">Digital Production</span>
+                    
+                    <div class="responsibility">
+                        <h4>Digital Production Responsibility:</h4>
+                        <p>Complete complex editing workflow.</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Editing Process (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Review corresponding module comments and check Digital Production Microsoft Team channel</li>
+                                <li>Copy .mp4 files to DP UnitProduction folder</li>
+                                <li>Generate EDL files from completed timestamp templates (if required)</li>
+                                <li>Complete edits and update transcript</li>
+                                <li>Generate captions and export .mp4 and .srt files</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status:</h4>
+                        <div class="next-step-item">
+                            <strong>DP editing → LD review</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 10: Ready for LT Editing -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">Ready for LT Editing</div>
+                    <div class="status-phase">Basic editing phase</div>
+                    <span class="status-badge-header">Ready 4 LT Edit</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Prioritise and initiate editing tasks as available.</p>
+                        <p><strong>Priority order:</strong> M01 (or prototype module), then by Date Ready 4 LT or DP.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Process:</h4>
+                        <p>Change status to <strong>LT editing</strong> and add name to LT contact field.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 11: LT Editing -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">LT Editing</div>
+                    <div class="status-phase">Basic editing phase</div>
+                    <span class="status-badge-header">LT Editing</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Complete basic editing workflow.</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Editing Process (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Review corresponding module comments and check Digital Production Microsoft Team channel</li>
+                                <li>Copy .mp4 files to DP UnitProduction folder</li>
+                                <li>Complete edits, generate and edit transcript</li>
+                                <li>Generate captions and export .mp4 and .srt files</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status:</h4>
+                        <div class="next-step-item">
+                            <strong>LT editing → LD review</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 12: LD Review -->
+            <div class="status-card" data-roles="ld">
+                <div class="status-header">
+                    <div class="status-title">LD Review</div>
+                    <div class="status-phase">Editing quality assurance phase</div>
+                    <span class="status-badge-header">LD Review</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-ld">Learning Designer</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Designer Responsibility:</h4>
+                        <p>Review edits and determine next status.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Review Outcomes:</h4>
+                        <div class="next-step-item">
+                            <strong>LD review → QA changes required:</strong> Additional edits/fixes needed
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LD review → LD upload:</strong> No further edits needed, LD handles upload
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LD review → Ready 4 LT upload:</strong> No further edits needed, LT handles upload
+                        </div>
+                    </div>
+
+                    <div class="pathway-info">
+                        <h4>Note:</h4>
+                        <p>The LD review → QA changes required → DP or LT editing → LD review process may be cyclical until no further edits are required.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 13: QA Changes Required -->
+            <div class="status-card" data-roles="dp">
+                <div class="status-header">
+                    <div class="status-title">QA Changes Required</div>
+                    <div class="status-phase">Revision cycle phase</div>
+                    <span class="status-badge-header">QA Changes</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-dp">Digital Production</span>
+                    
+                    <div class="responsibility">
+                        <h4>Digital Production Responsibility:</h4>
+                        <p>Review changes required in Microsoft Stream comments and assess editing complexity. Outsource basic editing to Learning Technologists.</p>
+                    </div>
+
+                    <div class="pathway-info">
+                        <h4>Note:</h4>
+                        <p>This status may also be triggered by Learning Technologists noticing issues during upload process.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Revision Assessment:</h4>
+                        <div class="next-step-item">
+                            <strong>QA changes required → DP editing:</strong> Complex editing required
+                        </div>
+                        <div class="next-step-item">
+                            <strong>QA changes required → Ready 4 LT editing:</strong> Basic editing required
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 14: LD Upload -->
+            <div class="status-card" data-roles="ld">
+                <div class="status-header">
+                    <div class="status-title">LD Upload</div>
+                    <div class="status-phase">LD self-service upload phase</div>
+                    <span class="status-badge-header">LD Upload</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-ld">Learning Designer</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Designer Responsibility:</h4>
+                        <p>Complete upload process independently. LD must be familiar with up-to-date framerate conversion, captioning and upload procedures.</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Full Process (if no editing required) - Click to expand</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Frame rate conversion: Convert PPT exports using HandBrake</li>
+                                <li>Captioning: Review auto-generated transcript in Microsoft Stream, edit and download .vvt file</li>
+                                <li>Upload to Echo collection: Upload .mp4 files, update thumbnail, upload transcript</li>
+                                <li>Embed in Canvas site: Copy public share link and paste in placeholder html code</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Partial Process (if editing was required) - Click to expand</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Upload to Echo collection: Upload .mp4 files, update thumbnail, upload transcript</li>
+                                <li>Embed in Canvas site: Copy public share link and paste in placeholder html code</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status Options:</h4>
+                        <div class="next-step-item">
+                            <strong>LD upload → Ready 4 LT QA review:</strong> For final QA check (only if no DP/LT editing)
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LD upload → Complete:</strong> If editing was required previously
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 15: Ready for LT Upload -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">Ready for LT Upload</div>
+                    <div class="status-phase">Upload preparation phase</div>
+                    <span class="status-badge-header">Ready 4 Upload</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Prioritise, assess and initiate upload tasks as available.</p>
+                        <p><strong>Priority order:</strong> M01 (or prototype module), then by Date Ready 4 LT or DP.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>File Availability Assessment:</h4>
+                        <div class="next-step-item">
+                            <strong>Ready 4 upload → LT captioning:</strong> No .srt files available
+                        </div>
+                        <div class="next-step-item">
+                            <strong>Ready 4 upload → LT uploading:</strong> .srt files available
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 16: LT Captioning -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">LT Captioning</div>
+                    <div class="status-phase">Caption file generation phase</div>
+                    <span class="status-badge-header">LT Captioning</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Generate and edit transcript/s, export, shift and convert captions file/s.</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Process Details (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Open the corresponding DP UnitProduction Adobe Premiere Pro Captions project file</li>
+                                <li>If no .mp4 files available in 00-Exports folder, convert PPT exports using HandBrake</li>
+                                <li>Open .mp4 files in Captions project file, transcribe audio, edit transcript and generate captions</li>
+                                <li>Export captions only as .srt files to 00-Exports folder</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Next Status:</h4>
+                        <div class="next-step-item">
+                            <strong>LT captioning → LT uploading</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 17: LT Uploading -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">LT Uploading</div>
+                    <div class="status-phase">Upload and finalisation phase</div>
+                    <span class="status-badge-header">LT Uploading</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Complete upload and embed process.</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">Process Details (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ol>
+                                <li>Copy all .mp4 files and .vtt caption files from DP UnitProduction to Faculty SharePoint</li>
+                                <li>Use the Digital Production SRT to VTT convert & shift tool</li>
+                                <li>Upload .mp4 files to unit's Echo collection</li>
+                                <li>Update thumbnails to intro image</li>
+                                <li>Upload transcripts (shifted .vtt files)</li>
+                                <li>Apply transcripts to closed captions</li>
+                                <li>Copy public share link and paste in Canvas page placeholder html code</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Determine Next Status:</h4>
+                        <div class="next-step-item">
+                            <strong>LT uploading → QA changes required:</strong> Video editing required
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LT uploading → LD review:</strong> Issues with Echo collection or Canvas site
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LT uploading → Complete:</strong> All LCs successfully uploaded and embedded
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 18: Ready for LT QA Review -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">Ready for LT QA Review</div>
+                    <div class="status-phase">LD self-service QA review phase</div>
+                    <span class="status-badge-header">Ready 4 LT QA</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Prioritise and initiate QA review tasks as available.</p>
+                        <p><strong>Note:</strong> Only required if LD completed full upload process without DP or LT editing.</p>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Process:</h4>
+                        <p>Change status to <strong>LT QA reviewing</strong> and add name to LT contact field.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 19: LT QA Reviewing -->
+            <div class="status-card" data-roles="lt">
+                <div class="status-header">
+                    <div class="status-title">LT QA Reviewing</div>
+                    <div class="status-phase">LD self-service QA review phase</div>
+                    <span class="status-badge-header">LT QA Reviewing</span>
+                </div>
+                <div class="status-content">
+                    <span class="role-badge role-lt">Learning Technologist</span>
+                    
+                    <div class="responsibility">
+                        <h4>Learning Technologist Responsibility:</h4>
+                        <p>Quality assurance check (only required if no DP or LT editing was required AND LD completed the full upload process).</p>
+                    </div>
+
+                    <div class="collapsible-section">
+                        <div class="collapsible-header">QA Review Checklist (Click to expand)</div>
+                        <div class="collapsible-content">
+                            <ul>
+                                <li>All LCs uploaded to unit's echo collection</li>
+                                <li>All LCs thumbnail images are a still of the intro animation</li>
+                                <li>All LCs have transcripts and closed captions available</li>
+                                <li>All LCs captions are correctly timed to videos</li>
+                                <li>All LCs appear correctly in Master Canvas site</li>
+                                <li>All LCs reviewed for obvious errors</li>
+                            </ul>
+                            <p style="margin-top: 10px;"><strong>Note:</strong> Fix minor issues (incorrect thumbnails, missing captions, html embed code issues). Flag major issues in Unit builds-Faculty channel.</p>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h4>Determine Next Status:</h4>
+                        <div class="next-step-item">
+                            <strong>LT QA reviewing → QA changes required:</strong> Video editing required
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LT QA reviewing → LD review:</strong> LCs missing or Canvas site issues
+                        </div>
+                        <div class="next-step-item">
+                            <strong>LT QA reviewing → Complete:</strong> QA checklist complete, minor issues resolved
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status 20: Complete -->
+            <div class="status-card" data-roles="all">
+                <div class="status-header" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%);">
+                    <div class="status-title">Complete</div>
+                    <div class="status-phase">Process finished</div>
+                    <span class="status-badge-header">Complete</span>
+                </div>
+                <div class="status-content">
+                    <div class="endpoint">
+                        <h4>Mission Accomplished!</h4>
+                        <p>All LC processing status steps completed successfully! Content is now ready for final Learning Designer and academic review during the Canvas site QA process.</p>
+                    </div>
+                    
+                    <div class="pathway-info">
+                        <h4>What's Next?</h4>
+                        <p>Lecture chunks are ready for the final Canvas site QA process.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="priority-box">
+            <h3 style="color: #2c3e50; margin-bottom: 20px; text-align: center;">Workflow Pathways Summary</h3>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                <h4 style="color: #2c3e50; margin-bottom: 10px;">Main Development Pathways:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>LT Rebranding Pathway:</strong> TBC → No Status → In Dev → Ready 4 RB → LT Slide RB → LD Slide Review</li>
+                    <li><strong>LD Direct Pathway:</strong> TBC → No Status → In Dev → LD Slide Review</li>
+                    <li><strong>Editing Pathway (Complex):</strong> LD Slide Review → Ready 4 DP → DP Editing → LD Review</li>
+                    <li><strong>Editing Pathway (Basic):</strong> LD Slide Review → Ready 4 DP → Ready 4 LT Editing → LT Editing → LD Review</li>
+                    <li><strong>Upload Pathway (LD):</strong> LD Review → LD Upload → Complete or Ready 4 LT QA</li>
+                    <li><strong>Upload Pathway (LT):</strong> LD Review → Ready 4 LT Upload → LT Captioning → LT Uploading → Complete</li>
+                </ul>
+            </div>
+            <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                <h4 style="color: #856404; margin-bottom: 10px;">Revision Cycle:</h4>
+                <p style="color: #856404;">LD Review → QA Changes Required → DP/LT Editing → LD Review (may repeat until quality standards met)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleButtons = document.querySelectorAll('.role-btn');
+            const statusCards = document.querySelectorAll('.status-card');
+            
+            roleButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const selectedRole = this.getAttribute('data-role');
+                    
+                    roleButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    statusCards.forEach(card => {
+                        const cardRoles = card.getAttribute('data-roles');
+                        
+                        if (selectedRole === 'all') {
+                            card.classList.remove('highlighted');
+                            card.classList.add('show-all');
+                        } else {
+                            card.classList.remove('show-all');
+                            if (cardRoles.includes(selectedRole)) {
+                                card.classList.add('highlighted');
+                            } else {
+                                card.classList.remove('highlighted');
+                            }
+                        }
+                    });
+                });
+            });
+            
+            // Collapsible sections
+            document.querySelectorAll('.collapsible-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    const content = this.nextElementSibling;
+                    content.classList.toggle('active');
+                });
+            });
+            
+            // Initialize with all tasks shown
+            statusCards.forEach(card => card.classList.add('show-all'));
+        });
+    </script>
+</body>
+</html>
